@@ -1,0 +1,71 @@
+GCD TESTBENCH
+
+module gcd_top_tb;
+
+    // Inputs
+    reg clk;
+    reg rst;
+    reg start;
+    reg [15:0] data_in;
+
+    // Outputs
+    wire done;
+    wire [15:0] gcd;
+
+    // Instantiate DUT
+    gcd_top uut (
+        .clk(clk),
+        .rst(rst),
+        .start(start),
+        .data_in(data_in),
+        .done(done),
+        .gcd(gcd)
+    );
+
+    // Clock generation (10 ns period)
+    always #5 clk = ~clk;
+
+    initial
+    begin
+        // Initialize
+        clk = 0;
+        rst = 1;
+        start = 0;
+        data_in = 16'd0;
+
+        // Apply reset
+        #20;
+        rst = 0;
+
+        // -------------------------
+        // Load A = 24
+        // -------------------------
+        data_in = 16'd12;
+        start = 1;
+
+        // One clock pulse for loading A
+        #10;
+        start = 0;
+
+        // -------------------------
+        // Load B = 16
+        // -------------------------
+        data_in = 16'd8;
+
+        // Wait for controller to load B
+        #10;
+
+        // Wait until computation finishes
+        wait(done);
+
+        #10;
+
+        $display("--------------------------------");
+        $display("GCD = %d", gcd);
+        $display("--------------------------------");
+
+        #20;
+        $finish;
+    end
+
+endmodule
